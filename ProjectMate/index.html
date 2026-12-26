@@ -1,0 +1,932 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ProjectMate — Find Your Team. Build Your Ideas. Grow Together.</title>
+<script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/remixicon/4.2.0/remixicon.min.css">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Instrument+Sans:wght@500;600;700&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+<style>
+*{font-family:"Plus Jakarta Sans",sans-serif}
+.display{font-family:"Instrument Sans",sans-serif}
+.mono{font-family:"JetBrains Mono",monospace}
+::-webkit-scrollbar{width:6px;height:6px}
+::-webkit-scrollbar-thumb{background:#1168d3;border-radius:999px}
+.dark ::-webkit-scrollbar-thumb{background:#334155}
+.glass{backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px)}
+.card-hover{transition:all .25s cubic-bezier(.4,0,.2,1)}
+.card-hover:hover{transform:translateY(-4px);box-shadow:0 20px 40px -12px rgba(30,27,75,.18)}
+.shimmer{position:relative;overflow:hidden}
+.shimmer:after{content:"";position:absolute;inset:0;transform:translateX(-100%);background:linear-gradient(90deg,transparent,rgba(255,255,255,.3),transparent);animation:shimmer 2.2s infinite}
+@keyframes shimmer{100%{transform:translateX(100%)}}
+.hide-scrollbar{scrollbar-width:none;-ms-overflow-style:none}
+.hide-scrollbar::-webkit-scrollbar{display:none}
+select option {
+  background-color: #0F1230 !important;
+  color: #ffffff !important;
+}
+</style>
+</head>
+<body class="bg-[#F8F9FF] text-slate-900 dark:bg-[#080A1A] dark:text-slate-100 antialiased transition-colors">
+<!-- NAV -->
+<nav id="navbar" class="fixed top-0 inset-x-0 z-50 bg-white/80 dark:bg-[#0B0E2A]/80 glass border-b border-slate-200/60 dark:border-white/10">
+  <div class="max-w-[1280px] mx-auto px-4 md:px-6 h-[64px] flex items-center justify-between gap-4">
+    <div class="flex items-center gap-8">
+      <button onclick="router('landing')" class="flex items-center gap-2.5">
+        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-[#1E1B4B] to-[#7C3AED] flex items-center justify-center text-white text-lg shadow-lg shadow-violet-200"><i class="ri-team-fill"></i></div>
+        <span class="display font-extrabold text-[20px] tracking-tight">ProjectMate<span class="text-[#7C3AED]">.</span></span>
+        <span class="hidden sm:inline-flex ml-1 text-[10px] font-bold tracking-widest uppercase bg-[#EEF2FF] dark:bg-white/10 px-2 py-1 rounded-full text-[#4F46E5]">₹0 Budget • Spark Plan</span>
+      </button>
+      <div class="hidden lg:flex items-center gap-1 text-sm font-medium">
+        <button onclick="router('explore')" id="nav-explore" class="px-3 py-2 rounded-full hover:bg-slate-100 dark:hover:bg-white/10">Explore</button>
+        <button onclick="router('dashboard')" id="nav-dashboard" class="px-3 py-2 rounded-full hover:bg-slate-100 dark:hover:bg-white/10">Dashboard</button>
+        <button onclick="router('messages')" id="nav-messages" class="px-3 py-2 rounded-full hover:bg-slate-100 dark:hover:bg-white/10 flex items-center gap-1.5">Messages <span id="msgBadge" class="hidden bg-[#7C3AED] text-white text-[11px] px-1.5 py-0.5 rounded-full">0</span></button>
+      </div>
+    </div>
+    <div class="flex items-center gap-2">
+      <div class="hidden md:flex items-center gap-2 bg-slate-100 dark:bg-white/10 rounded-full p-1">
+        <button onclick="setTheme('light')" id="btn-light" class="w-8 h-8 rounded-full bg-white shadow flex items-center justify-center"><i class="ri-sun-line"></i></button>
+        <button onclick="setTheme('dark')" id="btn-dark" class="w-8 h-8 rounded-full flex items-center justify-center opacity-60"><i class="ri-moon-line"></i></button>
+      </div>
+      <button id="authCTA" onclick="openAuth('login')" class="hidden md:inline-flex items-center gap-2 bg-[#1E1B4B] text-white px-5 py-2.5 rounded-full font-semibold text-sm hover:bg-black transition">Sign in <i class="ri-arrow-right-line"></i></button>
+      <div id="userMenu" class="hidden items-center gap-2">
+        <button onclick="toggleNotifications()" class="relative w-9 h-9 rounded-full bg-white dark:bg-white/10 border border-slate-200 dark:border-white/10 flex items-center justify-center"><i class="ri-notification-3-line"></i><span id="notifDot" class="absolute -top-1 -right-1 w-3 h-3 bg-red-500 rounded-full border-2 border-white hidden"></span></button>
+        <img id="navAvatar" class="w-9 h-9 rounded-full object-cover border-2 border-violet-200 cursor-pointer" onclick="router('profile')" src="">
+        <button onclick="logout()" class="hidden md:inline-flex text-sm font-medium px-3 py-2 hover:text-red-600">Logout</button>
+      </div>
+      <button onclick="toggleMobile()" class="lg:hidden w-9 h-9 rounded-full bg-slate-900 text-white flex items-center justify-center"><i class="ri-menu-line"></i></button>
+    </div>
+  </div>
+  <div id="mobileMenu" class="hidden lg:hidden border-t border-slate-200 dark:border-white/10 bg-white dark:bg-[#0B0E2A] px-4 py-4 space-y-2">
+    <button onclick="router('explore');toggleMobile()" class="w-full text-left px-4 py-3 rounded-xl bg-slate-50 dark:bg-white/5">Explore Projects</button>
+    <button onclick="router('dashboard');toggleMobile()" class="w-full text-left px-4 py-3 rounded-xl bg-slate-50 dark:bg-white/5">Dashboard</button>
+    <button onclick="router('messages');toggleMobile()" class="w-full text-left px-4 py-3 rounded-xl bg-slate-50 dark:bg-white/5">Messages</button>
+    <button onclick="router('profile');toggleMobile()" class="w-full text-left px-4 py-3 rounded-xl bg-slate-50 dark:bg-white/5">Profile</button>
+  </div>
+</nav>
+
+<!-- LANDING -->
+<section id="view-landing" class="pt-[64px]">
+  <!-- Hero -->
+  <div class="max-w-[1280px] mx-auto px-4 md:px-6 pt-8 md:pt-10">
+    <div class="relative overflow-hidden rounded-[32px] bg-gradient-to-br from-[#1E1B4B] via-[#312E81] to-[#6D28D9] text-white p-6 md:p-10 lg:p-12">
+      <div class="absolute -top-24 -right-24 w-[520px] h-[520px] bg-white/10 rounded-full blur-[60px]"></div>
+      <div class="absolute -bottom-32 -left-20 w-[560px] h-[560px] bg-violet-400/20 rounded-full blur-[70px]"></div>
+      <div class="grid lg:grid-cols-[1.05fr_.95fr] gap-8 items-center relative">
+        <div>
+          <div class="inline-flex items-center gap-2 bg-white/15 backdrop-blur px-3 py-1.5 rounded-full text-xs font-semibold border border-white/20"><span class="w-2 h-2 bg-emerald-400 rounded-full animate-pulse"></span> Built for college students • Free to use</div>
+          <h1 class="display text-[36px] md:text-[54px] font-extrabold leading-[0.95] tracking-tight mt-4">Find Your Team.<br>Build Your Ideas.<br><span class="text-[#C4B5FD]">Grow Together.</span></h1>
+          <p class="text-white/80 mt-4 max-w-[560px] text-[16px] leading-6">ProjectMate helps college students discover projects, join teams without awkward DMs, and ship hackathons, research & assignments — all on Firebase Spark (₹0).</p>
+          <div class="flex flex-wrap gap-3 mt-6">
+            <button onclick="router('explore')" class="bg-white text-[#1E1B4B] px-6 py-3 rounded-full font-bold flex items-center gap-2">Explore Projects <i class="ri-compass-3-line"></i></button>
+            <button onclick="openAuth('signup')" class="bg-white/10 border border-white/20 backdrop-blur px-6 py-3 rounded-full font-semibold">Create Account Free</button>
+            <button onclick="document.getElementById('how').scrollIntoView({behavior:'smooth'})" class="hidden md:inline-flex items-center gap-2 text-white/80 text-sm font-medium"><i class="ri-play-circle-line"></i> How it works</button>
+          </div>
+          <div class="flex items-center gap-6 mt-6 text-sm">
+            <div class="hidden md:flex items-center gap-2 bg-white text-[#1E1B4B] px-3 py-1.5 rounded-full text-xs font-bold"><i class="ri-shield-check-line"></i> Firebase Auth & Firestore</div>
+          </div>
+        </div>
+        <div class="relative">
+          <div class="bg-white rounded-[24px] p-4 md:p-5 text-slate-900 shadow-2xl">
+            <div class="flex items-center justify-between">
+              <div class="flex items-center gap-2"><span class="w-3 h-3 rounded-full bg-red-400"></span><span class="w-3 h-3 rounded-full bg-yellow-400"></span><span class="w-3 h-3 rounded-full bg-green-400"></span></div>
+              <span class="mono text-[11px] tracking-widest text-slate-500">PROJECTMATE LIVE</span>
+            </div>
+            <div class="mt-4 grid grid-cols-3 gap-3 text-center text-sm font-bold">
+              <div class="bg-[#EEF2FF] rounded-2xl p-3">Find projects</div>
+              <div class="bg-[#F5F3FF] rounded-2xl p-3">Join teams</div>
+              <div class="bg-[#ECFDF5] rounded-2xl p-3">Chat live</div>
+            </div>
+            <div class="mt-3 flex items-center gap-2 text-xs text-slate-500"><i class="ri-flashlight-line"></i> Realtime Firestore • Free tier optimized • No credit card</div>
+          </div>
+          <div class="absolute -bottom-4 -left-4 bg-white dark:bg-slate-800 rounded-2xl shadow-xl p-3 flex items-center gap-3 border border-slate-200">
+            <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-violet-600 to-indigo-600 grid place-items-center text-white"><i class="ri-quill-pen-line"></i></div>
+            <div><div class="text-sm font-bold">Request to Join</div><div class="text-xs text-slate-500">No awkward DMs needed</div></div>
+            <span class="bg-slate-900 text-white text-xs px-3 py-1 rounded-full">1-Click</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Feature Cards -->
+  <div id="how" class="max-w-[1280px] mx-auto px-4 md:px-6 mt-8 grid md:grid-cols-3 gap-4">
+    <div class="bg-white dark:bg-[#0F1230] rounded-[20px] p-6 border border-slate-200 dark:border-white/10">
+      <div class="w-10 h-10 rounded-xl bg-[#EEF2FF] text-[#4F46E5] grid place-items-center"><i class="ri-search-line"></i></div>
+      <h3 class="font-bold mt-4">Discover without hesitation</h3>
+      <p class="text-sm text-slate-500 mt-2">Filter by skill, category, college & deadline. Save projects and apply quietly.</p>
+      <div class="mt-4 flex gap-2 flex-wrap"><span class="text-xs bg-slate-100 dark:bg-white/10 px-2.5 py-1 rounded-full">Hackathon</span><span class="text-xs bg-slate-100 dark:bg-white/10 px-2.5 py-1 rounded-full">Research</span><span class="text-xs bg-slate-100 dark:bg-white/10 px-2.5 py-1 rounded-full">Assignment</span></div>
+    </div>
+    <div class="bg-white dark:bg-[#0F1230] rounded-[20px] p-6 border border-slate-200 dark:border-white/10">
+      <div class="w-10 h-10 rounded-xl bg-[#F5F3FF] text-[#7C3AED] grid place-items-center"><i class="ri-hand-heart-line"></i></div>
+      <h3 class="font-bold mt-4">1-Click Request to Join</h3>
+      <p class="text-sm text-slate-500 mt-2">Built for introverts: apply without DM. Owners accept/reject, seats update automatically.</p>
+      <button onclick="router('explore')" class="mt-4 bg-[#1E1B4B] text-white px-4 py-2 rounded-full text-sm font-semibold">Try it now</button>
+    </div>
+    <div class="bg-white dark:bg-[#0F1230] rounded-[20px] p-6 border border-slate-200 dark:border-white/10">
+      <div class="w-10 h-10 rounded-xl bg-[#ECFDF5] text-emerald-600 grid place-items-center"><i class="ri-message-3-line"></i></div>
+      <h3 class="font-bold mt-4">Teams & Realtime Chat</h3>
+      <p class="text-sm text-slate-500 mt-2">Private DMs + team groups powered by Firestore listeners (free-tier friendly).</p>
+      <div class="mt-4 flex items-center gap-2 text-xs"><span class="w-2 h-2 bg-emerald-500 rounded-full animate-pulse"></span> Real-time updates</div>
+    </div>
+  </div>
+
+  <!-- Preview projects -->
+  <div class="max-w-[1280px] mx-auto px-4 md:px-6 mt-8">
+    <div class="flex items-center justify-between">
+      <h2 class="display text-2xl font-extrabold">Featured Projects</h2>
+      <button onclick="router('explore')" class="text-sm font-semibold text-[#4F46E5]">View all <i class="ri-arrow-right-line"></i></button>
+    </div>
+    <div id="landingProjects" class="grid md:grid-cols-3 gap-4 mt-4"></div>
+  </div>
+
+  <!-- Testimonials / Footer -->
+  <div class="max-w-[1280px] mx-auto px-4 md:px-6 mt-10 mb-10">
+    <div class="rounded-[24px] bg-white dark:bg-[#0F1230] border border-slate-200 dark:border-white/10 p-6 md:p-8 flex flex-col md:flex-row gap-6 items-center justify-between">
+      <div><div class="font-bold">Built for shy builders</div><div class="text-sm text-slate-500">Request to join a team without sending a DM.</div></div>
+      <div class="flex gap-2">
+        <button onclick="openAuth('signup')" class="bg-[#7C3AED] text-white px-6 py-3 rounded-full font-bold">Get Started Free</button>
+        <button onclick="router('explore')" class="bg-slate-900 text-white px-6 py-3 rounded-full font-semibold">Explore</button>
+      </div>
+    </div>
+    <div class="text-center text-xs text-slate-500 mt-4">© 2026 ProjectMate • Firebase Spark Plan • No billing • Host on GitHub Pages • Open source</div>
+  </div>
+</section>
+
+<!-- EXPLORE VIEW -->
+<section id="view-explore" class="hidden pt-[64px]">
+  <div class="max-w-[1280px] mx-auto px-4 md:px-6 py-6">
+    <div class="flex flex-col lg:flex-row gap-6">
+      <!-- filters -->
+      <aside class="lg:w-[300px] shrink-0">
+        <div class="bg-white dark:bg-[#0F1230] rounded-[20px] border border-slate-200 dark:border-white/10 p-5 sticky top-[76px]">
+          <h3 class="font-bold">Filters</h3>
+          <div class="mt-4">
+            <label class="text-xs font-bold tracking-widest text-slate-500">SEARCH</label>
+            <div class="mt-2 flex items-center gap-2 bg-slate-100 dark:bg-white/10 rounded-full px-3 py-2">
+              <i class="ri-search-line text-slate-500"></i><input id="searchInput" oninput="renderProjects()" placeholder="Search projects, skills..." class="bg-transparent outline-none w-full text-sm">
+            </div>
+          </div>
+          <div class="mt-4">
+            <label class="text-xs font-bold tracking-widest text-slate-500">CATEGORY</label>
+            <select id="filterCategory" onchange="renderProjects()" class="mt-2 w-full bg-slate-100 dark:bg-white/10 rounded-full px-4 py-2.5 text-sm outline-none">
+              <option value="">All Categories</option>
+              <option>Hackathon</option><option>Research</option><option>Assignment</option><option>Startup</option><option>Open Source</option><option>Design</option>
+            </select>
+          </div>
+          <div class="mt-4">
+            <label class="text-xs font-bold tracking-widest text-slate-500">SKILL</label>
+            <select id="filterSkill" onchange="renderProjects()" class="mt-2 w-full bg-slate-100 dark:bg-white/10 rounded-full px-4 py-2.5 text-sm outline-none">
+              <option value="">Any Skill</option>
+              <option>React</option><option>Python</option><option>UI/UX</option><option>ML/AI</option><option>Flutter</option><option>Blockchain</option><option>Data Science</option>
+            </select>
+          </div>
+          <div class="mt-4">
+            <label class="text-xs font-bold tracking-widest text-slate-500">STATUS</label>
+            <div class="mt-2 flex gap-2 flex-wrap">
+              <button data-status="" onclick="setStatusFilter('')" class="statusBtn bg-slate-900 text-white px-3 py-1.5 rounded-full text-xs font-semibold">All</button>
+              <button data-status="Open" onclick="setStatusFilter('Open')" class="statusBtn bg-slate-100 dark:bg-white/10 px-3 py-1.5 rounded-full text-xs font-semibold">Open</button>
+              <button data-status="In Progress" onclick="setStatusFilter('In Progress')" class="statusBtn bg-slate-100 dark:bg-white/10 px-3 py-1.5 rounded-full text-xs font-semibold">In Progress</button>
+              <button data-status="Full" onclick="setStatusFilter('Full')" class="statusBtn bg-slate-100 dark:bg-white/10 px-3 py-1.5 rounded-full text-xs font-semibold">Full</button>
+            </div>
+          </div>
+          <div class="mt-5 p-4 rounded-2xl bg-gradient-to-br from-[#1E1B4B] to-[#7C3AED] text-white">
+            <div class="font-bold text-sm">Create your project</div>
+            <div class="text-xs text-white/80 mt-1">Share idea & find teammates in minutes.</div>
+            <button onclick="router('create')" class="mt-3 bg-white text-slate-900 px-4 py-2 rounded-full text-sm font-bold w-full">+ New Project</button>
+          </div>
+          <div class="mt-4 text-[11px] text-slate-500 leading-4">Firestore free limits: 50k reads/day, 20k writes/day. Pagination & caching applied.</div>
+        </div>
+      </aside>
+      <!-- grid -->
+      <div class="flex-1">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <h1 class="display text-[28px] font-extrabold">Explore Projects</h1>
+          <div class="flex items-center gap-2">
+            <span id="projectCount" class="text-sm text-slate-500"></span>
+            <select id="sortBy" onchange="renderProjects()" class="bg-white dark:bg-[#0F1230] border border-slate-200 dark:border-white/10 rounded-full px-3 py-2 text-sm">
+              <option value="newest">Newest first</option>
+              <option value="deadline">Deadline soon</option>
+              <option value="seats">Most seats</option>
+            </select>
+          </div>
+        </div>
+        <div id="projectsGrid" class="grid md:grid-cols-2 xl:grid-cols-3 gap-4 mt-4"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- DASHBOARD -->
+<section id="view-dashboard" class="hidden pt-[64px]">
+  <div class="max-w-[1280px] mx-auto px-4 md:px-6 py-6">
+    <div class="bg-gradient-to-br from-[#EEF2FF] to-white dark:from-[#0F1230] dark:to-[#0B0E2A] border border-slate-200 dark:border-white/10 rounded-[20px] p-6 flex flex-wrap gap-4 items-center justify-between">
+      <div class="flex items-center gap-4">
+        <img id="dashAvatar" src="" class="w-12 h-12 rounded-full object-cover">
+        <div><div class="font-bold" id="dashName">Welcome back</div><div class="text-sm text-slate-500" id="dashCollege">Complete your profile to get better matches</div></div>
+      </div>
+      <div class="flex gap-2">
+        <button onclick="router('create')" class="bg-[#7C3AED] text-white px-5 py-2.5 rounded-full font-semibold">+ Create Project</button>
+        <button onclick="router('profile')" class="bg-white dark:bg-white/10 border border-slate-200 dark:border-white/10 px-5 py-2.5 rounded-full font-semibold">Edit Profile</button>
+      </div>
+    </div>
+    <div class="grid md:grid-cols-4 gap-3 mt-4">
+      <div class="bg-white dark:bg-[#0F1230] border border-slate-200 dark:border-white/10 rounded-2xl p-4"><div class="text-xs font-bold tracking-widest text-slate-500">MY PROJECTS</div><div id="statMine" class="text-2xl font-extrabold mt-1">0</div></div>
+      <div class="bg-white dark:bg-[#0F1230] border border-slate-200 dark:border-white/10 rounded-2xl p-4"><div class="text-xs font-bold tracking-widest text-slate-500">APPLICATIONS</div><div id="statApps" class="text-2xl font-extrabold mt-1">0</div></div>
+      <div class="bg-white dark:bg-[#0F1230] border border-slate-200 dark:border-white/10 rounded-2xl p-4"><div class="text-xs font-bold tracking-widest text-slate-500">REQUESTS</div><div id="statReqs" class="text-2xl font-extrabold mt-1">0</div></div>
+      <div class="bg-white dark:bg-[#0F1230] border border-slate-200 dark:border-white/10 rounded-2xl p-4"><div class="text-xs font-bold tracking-widest text-slate-500">TEAMS</div><div id="statTeams" class="text-2xl font-extrabold mt-1">0</div></div>
+    </div>
+    <div class="mt-6 flex gap-2 overflow-auto hide-scrollbar pb-2" id="dashTabs">
+      <button onclick="setDashTab('myProjects')" data-tab="myProjects" class="dashTab bg-slate-900 text-white px-4 py-2 rounded-full text-sm font-semibold whitespace-nowrap">My Projects</button>
+      <button onclick="setDashTab('applications')" data-tab="applications" class="dashTab bg-white dark:bg-white/10 border border-slate-200 dark:border-white/10 px-4 py-2 rounded-full text-sm font-semibold whitespace-nowrap">My Applications</button>
+      <button onclick="setDashTab('requests')" data-tab="requests" class="dashTab bg-white dark:bg-white/10 border border-slate-200 dark:border-white/10 px-4 py-2 rounded-full text-sm font-semibold whitespace-nowrap">Received Requests</button>
+      <button onclick="setDashTab('teams')" data-tab="teams" class="dashTab bg-white dark:bg-white/10 border border-slate-200 dark:border-white/10 px-4 py-2 rounded-full text-sm font-semibold whitespace-nowrap">My Teams</button>
+      <button onclick="setDashTab('saved')" data-tab="saved" class="dashTab bg-white dark:bg-white/10 border border-slate-200 dark:border-white/10 px-4 py-2 rounded-full text-sm font-semibold whitespace-nowrap">Saved</button>
+    </div>
+    <div id="dashContent" class="mt-4"></div>
+  </div>
+</section>
+
+<!-- CREATE -->
+<section id="view-create" class="hidden pt-[64px]">
+  <div class="max-w-[900px] mx-auto px-4 md:px-6 py-6">
+    <div class="bg-white dark:bg-[#0F1230] border border-slate-200 dark:border-white/10 rounded-[24px] p-6 md:p-8">
+      <h1 class="display text-2xl font-extrabold">Create a new project</h1>
+      <p class="text-sm text-slate-500 mt-1">Stored in Firestore: <span class="mono">projects</span> collection. Free tier safe.</p>
+      <form id="createForm" onsubmit="createProject(event)" class="grid md:grid-cols-2 gap-4 mt-6">
+        <div class="md:col-span-2"><label class="text-xs font-bold tracking-widest">PROJECT TITLE</label><input required id="pTitle" placeholder="e.g., AI-powered Campus Navigation" class="mt-2 w-full bg-slate-100 dark:bg-white/10 rounded-xl px-4 py-3 outline-none"></div>
+        <div class="md:col-span-2"><label class="text-xs font-bold tracking-widest">DESCRIPTION</label><textarea required id="pDesc" rows="3" placeholder="What are you building? Tech stack? Goals?" class="mt-2 w-full bg-slate-100 dark:bg-white/10 rounded-xl px-4 py-3 outline-none"></textarea></div>
+        <div><label class="text-xs font-bold tracking-widest">CATEGORY</label>
+          <select id="pCategory" class="mt-2 w-full bg-slate-100 dark:bg-white/10 rounded-xl px-4 py-3 outline-none"><option>Hackathon</option><option>Research</option><option>Assignment</option><option>Startup</option><option>Open Source</option><option>Design</option></select></div>
+        <div><label class="text-xs font-bold tracking-widest">COLLEGE</label><input required id="pCollege" placeholder="e.g., IIT Delhi" class="mt-2 w-full bg-slate-100 dark:bg-white/10 rounded-xl px-4 py-3 outline-none"></div>
+        <div><label class="text-xs font-bold tracking-widest">REQUIRED SKILLS (comma separated)</label><input required id="pSkills" placeholder="React, Python, UI/UX" class="mt-2 w-full bg-slate-100 dark:bg-white/10 rounded-xl px-4 py-3 outline-none"></div>
+        <div><label class="text-xs font-bold tracking-widest">AVAILABLE ROLES</label><input id="pRoles" placeholder="Frontend, ML Engineer" class="mt-2 w-full bg-slate-100 dark:bg-white/10 rounded-xl px-4 py-3 outline-none"></div>
+        <div><label class="text-xs font-bold tracking-widest">TEAM SIZE (including you)</label><input id="pSize" type="number" min="2" max="10" value="4" class="mt-2 w-full bg-slate-100 dark:bg-white/10 rounded-xl px-4 py-3 outline-none"></div>
+        <div><label class="text-xs font-bold tracking-widest">DEADLINE</label><input id="pDeadline" type="date" class="mt-2 w-full bg-slate-100 dark:bg-white/10 rounded-xl px-4 py-3 outline-none"></div>
+        <div class="md:col-span-2 flex gap-2 mt-2">
+          <button type="submit" class="flex-1 bg-[#1E1B4B] text-white py-3 rounded-full font-bold">Publish Project</button>
+          <button type="button" onclick="router('explore')" class="px-6 py-3 rounded-full bg-slate-100 dark:bg-white/10 font-semibold">Cancel</button>
+        </div>
+        <div class="md:col-span-2 text-xs text-slate-500">Security: only authenticated users can create. Firestore rules enforce ownerId.</div>
+      </form>
+    </div>
+  </div>
+</section>
+
+<!-- MESSAGES -->
+<section id="view-messages" class="hidden pt-[64px]">
+  <div class="max-w-[1280px] mx-auto px-4 md:px-6 py-6">
+    <div class="bg-white dark:bg-[#0F1230] border border-slate-200 dark:border-white/10 rounded-[20px] overflow-hidden grid md:grid-cols-[320px_1fr] min-h-[520px]">
+      <div class="border-r border-slate-200 dark:border-white/10">
+        <div class="p-4 flex items-center justify-between border-b border-slate-200 dark:border-white/10"><h3 class="font-bold">Messages</h3><span class="text-xs bg-slate-100 dark:bg-white/10 px-2 py-1 rounded-full">Firestore realtime</span></div>
+        <div id="chatList" class="divide-y divide-slate-100 dark:divide-white/5"></div>
+      </div>
+      <div class="flex flex-col">
+        <div id="chatHeader" class="p-4 border-b border-slate-200 dark:border-white/10 flex items-center gap-3"><div class="w-8 h-8 rounded-full bg-gradient-to-br from-violet-600 to-indigo-600"></div><div><div class="font-semibold text-sm" id="chatName">Select a conversation</div><div class="text-xs text-slate-500">End-to-end via Firestore</div></div></div>
+        <div id="chatMessages" class="flex-1 overflow-auto p-4 space-y-3 bg-[#F8F9FF] dark:bg-[#080A1A]"></div>
+        <div class="p-3 border-t border-slate-200 dark:border-white/10 flex gap-2">
+          <input id="chatInput" placeholder="Type a message... (free tier: keep concise)" class="flex-1 bg-slate-100 dark:bg-white/10 rounded-full px-4 py-2.5 outline-none text-sm">
+          <button onclick="sendMessage()" class="bg-[#1E1B4B] text-white px-5 py-2.5 rounded-full font-semibold">Send</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- PROFILE -->
+<section id="view-profile" class="hidden pt-[64px]">
+  <div class="max-w-[1000px] mx-auto px-4 md:px-6 py-6">
+    <div class="bg-white dark:bg-[#0F1230] border border-slate-200 dark:border-white/10 rounded-[24px] p-6 md:p-8">
+      <div class="flex flex-col md:flex-row gap-6">
+        <img id="profileAvatar" src="" class="w-24 h-24 rounded-[20px] object-cover border-4 border-violet-100">
+        <div class="flex-1">
+          <h1 class="display text-2xl font-extrabold" id="profileName">—</h1>
+          <div class="text-sm text-slate-500" id="profileMeta">—</div>
+          <div id="profileSkills" class="flex flex-wrap gap-2 mt-3"></div>
+          <p id="profileAbout" class="text-sm text-slate-600 dark:text-slate-300 mt-3"></p>
+          <div class="flex gap-2 mt-4">
+            <button onclick="openEditProfile()" class="bg-slate-900 text-white px-5 py-2 rounded-full text-sm font-semibold">Edit Profile</button>
+          </div>
+        </div>
+        <div class="md:w-[280px] bg-slate-50 dark:bg-white/5 rounded-2xl p-4">
+          <div class="text-xs font-bold tracking-widest text-slate-500">STATS</div>
+          <div class="grid grid-cols-3 gap-3 mt-3 text-center">
+            <div><div id="pStatCreated" class="font-extrabold text-lg">0</div><div class="text-[11px] text-slate-500">Created</div></div>
+            <div><div id="pStatJoined" class="font-extrabold text-lg">0</div><div class="text-[11px] text-slate-500">Joined</div></div>
+            <div><div id="pStatTeams" class="font-extrabold text-lg">0</div><div class="text-[11px] text-slate-500">Teams</div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="mt-4 grid md:grid-cols-2 gap-4">
+      <div class="bg-white dark:bg-[#0F1230] border border-slate-200 dark:border-white/10 rounded-2xl p-5"><h3 class="font-bold">Projects Created</h3><div id="profileCreated" class="mt-3 space-y-3"></div></div>
+      <div class="bg-white dark:bg-[#0F1230] border border-slate-200 dark:border-white/10 rounded-2xl p-5"><h3 class="font-bold">Projects Joined</h3><div id="profileJoined" class="mt-3 space-y-3"></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- PROJECT DETAIL MODAL -->
+<div id="projectModal" class="fixed inset-0 z-50 hidden">
+  <div class="absolute inset-0 bg-slate-900/60 backdrop-blur" onclick="closeProjectModal()"></div>
+  <div class="relative max-w-[900px] mx-auto mt-6 md:mt-10 bg-white dark:bg-[#0F1230] rounded-[24px] overflow-hidden max-h-[90vh] overflow-auto border border-slate-200 dark:border-white/10 mx-4">
+    <div id="modalContent"></div>
+  </div>
+</div>
+
+<!-- AUTH MODAL -->
+<div id="authModal" class="fixed inset-0 z-50 hidden">
+  <div class="absolute inset-0 bg-slate-900/60 backdrop-blur" onclick="closeAuth()"></div>
+  <div class="relative max-w-[520px] mx-auto mt-10 bg-white dark:bg-[#0F1230] rounded-[24px] p-6 md:p-7 border border-slate-200 dark:border-white/10 mx-4">
+    <div class="flex items-center justify-between">
+      <h2 id="authTitle" class="display text-xl font-extrabold">Welcome to ProjectMate</h2>
+      <button onclick="closeAuth()" class="w-8 h-8 rounded-full bg-slate-100 dark:bg-white/10 grid place-items-center"><i class="ri-close-line"></i></button>
+    </div>
+    <div class="flex gap-2 mt-4 bg-slate-100 dark:bg-white/10 p-1 rounded-full w-fit">
+      <button id="tabLogin" onclick="openAuth('login')" class="px-4 py-1.5 rounded-full bg-white dark:bg-slate-800 shadow text-sm font-semibold">Login</button>
+      <button id="tabSignup" onclick="openAuth('signup')" class="px-4 py-1.5 rounded-full text-sm font-semibold opacity-60">Create account</button>
+    </div>
+    <!-- login -->
+    <form id="loginForm" onsubmit="handleLogin(event)" class="mt-5 space-y-3">
+      <input id="loginEmail" type="email" required placeholder="College email" class="w-full bg-slate-100 dark:bg-white/10 rounded-xl px-4 py-3 outline-none text-sm">
+      <input id="loginPass" type="password" required placeholder="Password" class="w-full bg-slate-100 dark:bg-white/10 rounded-xl px-4 py-3 outline-none text-sm">
+      <button type="submit" class="w-full bg-[#1E1B4B] text-white py-3 rounded-full font-bold">Sign in</button>
+      <button type="button" onclick="forgotPassword()" class="w-full text-xs text-slate-500">Forgot password? (sends reset email via Firebase Auth)</button>
+    </form>
+    <!-- signup -->
+    <form id="signupForm" onsubmit="handleSignup(event)" class="hidden mt-5 space-y-3">
+      <div class="grid grid-cols-2 gap-3">
+        <input id="suName" required placeholder="Full name" class="bg-slate-100 dark:bg-white/10 rounded-xl px-4 py-3 outline-none text-sm">
+        <input id="suCollege" required placeholder="College" class="bg-slate-100 dark:bg-white/10 rounded-xl px-4 py-3 outline-none text-sm">
+      </div>
+      <div class="grid grid-cols-2 gap-3">
+        <input id="suCourse" placeholder="Course (e.g., B.Tech CSE)" class="bg-slate-100 dark:bg-white/10 rounded-xl px-4 py-3 outline-none text-sm">
+        <input id="suYear" placeholder="Year (1-4)" class="bg-slate-100 dark:bg-white/10 rounded-xl px-4 py-3 outline-none text-sm">
+      </div>
+      <input id="suSkills" placeholder="Skills (comma separated)" class="w-full bg-slate-100 dark:bg-white/10 rounded-xl px-4 py-3 outline-none text-sm">
+      <textarea id="suAbout" placeholder="About me" rows="2" class="w-full bg-slate-100 dark:bg-white/10 rounded-xl px-4 py-3 outline-none text-sm"></textarea>
+      <input id="suEmail" type="email" required placeholder="College email" class="w-full bg-slate-100 dark:bg-white/10 rounded-xl px-4 py-3 outline-none text-sm">
+      <input id="suPass" type="password" required placeholder="Password (min 6 chars)" class="w-full bg-slate-100 dark:bg-white/10 rounded-xl px-4 py-3 outline-none text-sm">
+      <button type="submit" class="w-full bg-[#7C3AED] text-white py-3 rounded-full font-bold">Create account</button>
+      <div class="text-[11px] text-slate-500">By continuing you agree to Firestore security rules & community guidelines.</div>
+    </form>
+  </div>
+</div>
+
+<!-- EDIT PROFILE MODAL -->
+<div id="editModal" class="fixed inset-0 z-50 hidden">
+  <div class="absolute inset-0 bg-slate-900/60 backdrop-blur" onclick="closeEditProfile()"></div>
+  <div class="relative max-w-[560px] mx-auto mt-10 bg-white dark:bg-[#0F1230] rounded-[24px] p-6 border border-slate-200 dark:border-white/10 mx-4">
+    <h3 class="font-bold text-lg">Edit Profile</h3>
+    <form onsubmit="saveProfile(event)" class="space-y-3 mt-4">
+      <input id="eName" class="w-full bg-slate-100 dark:bg-white/10 rounded-xl px-4 py-3 outline-none text-sm" placeholder="Name">
+      <input id="eCollege" class="w-full bg-slate-100 dark:bg-white/10 rounded-xl px-4 py-3 outline-none text-sm" placeholder="College">
+      <div class="grid grid-cols-2 gap-3">
+        <input id="eCourse" class="bg-slate-100 dark:bg-white/10 rounded-xl px-4 py-3 outline-none text-sm" placeholder="Course">
+        <input id="eYear" class="bg-slate-100 dark:bg-white/10 rounded-xl px-4 py-3 outline-none text-sm" placeholder="Year">
+      </div>
+      <input id="eSkills" class="w-full bg-slate-100 dark:bg-white/10 rounded-xl px-4 py-3 outline-none text-sm" placeholder="Skills comma separated">
+      <textarea id="eAbout" rows="3" class="w-full bg-slate-100 dark:bg-white/10 rounded-xl px-4 py-3 outline-none text-sm" placeholder="About me"></textarea>
+      <input id="eAvatar" class="w-full bg-slate-100 dark:bg-white/10 rounded-xl px-4 py-3 outline-none text-sm" placeholder="Avatar URL (or leave blank)">
+      <button class="w-full bg-slate-900 text-white py-3 rounded-full font-bold">Save</button>
+    </form>
+  </div>
+</div>
+
+<!-- NOTIFICATIONS -->
+<div id="notifPanel" class="fixed top-[68px] right-4 w-[360px] max-w-[92vw] bg-white dark:bg-[#0F1230] border border-slate-200 dark:border-white/10 rounded-2xl shadow-2xl p-4 hidden z-50">
+  <div class="flex items-center justify-between"><h4 class="font-bold">Notifications</h4><button onclick="clearNotifs()" class="text-xs bg-slate-100 dark:bg-white/10 px-3 py-1 rounded-full">Clear</button></div>
+  <div id="notifList" class="mt-3 space-y-2 max-h-[320px] overflow-auto"></div>
+</div>
+
+<!-- TOAST -->
+<div id="toast" class="fixed bottom-4 left-1/2 -translate-x-1/2 bg-slate-900 text-white px-4 py-2.5 rounded-full text-sm font-medium shadow-xl hidden z-50"></div>
+
+<script>
+// THEME
+function setTheme(t){ document.documentElement.classList.toggle('dark', t==='dark'); localStorage.setItem('pm_theme',t); updateThemeBtns() }
+function updateThemeBtns(){ const t=localStorage.getItem('pm_theme')||'light'; document.getElementById('btn-light').className=t==='light'?'w-8 h-8 rounded-full bg-white shadow flex items-center justify-center':'w-8 h-8 rounded-full flex items-center justify-center opacity-60'; document.getElementById('btn-dark').className=t==='dark'?'w-8 h-8 rounded-full bg-white shadow flex items-center justify-center text-slate-900':'w-8 h-8 rounded-full flex items-center justify-center opacity-60' }
+setTheme(localStorage.getItem('pm_theme')||'light')
+
+// STORAGE HELPERS (simulate Firebase)
+const DB_KEY='pm_db_v2';
+const SESS_KEY='pm_session';
+function loadDB(){
+  let db=JSON.parse(localStorage.getItem(DB_KEY)||'null');
+  if(!db){
+    db={ users:[], projects:[], applications:[], messages:[], notifications:[] };
+    localStorage.setItem(DB_KEY, JSON.stringify(db));
+  }
+  return db;
+}
+function saveDB(db){ localStorage.setItem(DB_KEY, JSON.stringify(db)); }
+let db=loadDB();
+function currentUser(){
+  const sid=localStorage.getItem(SESS_KEY);
+  if(!sid) return null;
+  return db.users.find(u=>u.id===sid)||null;
+}
+function setSession(id){ if(id) localStorage.setItem(SESS_KEY,id); else localStorage.removeItem(SESS_KEY); updateAuthUI(); renderProjects(); renderLanding(); refreshDashboard(); renderMessagesList(); }
+function updateAuthUI(){
+  const u=currentUser();
+  document.getElementById('authCTA').classList.toggle('hidden', !!u);
+  document.getElementById('userMenu').classList.toggle('hidden', !u);
+  document.getElementById('userMenu').classList.toggle('flex', !!u);
+  if(u){
+    const av=u.avatar||`https://i.pravatar.cc/200?u=${u.id}`;
+    document.getElementById('navAvatar').src=av;
+    document.getElementById('dashAvatar').src=av;
+    document.getElementById('dashName').textContent=`Hi, ${u.name.split(' ')[0]} 👋`;
+    document.getElementById('dashCollege').textContent=`${u.college} • ${u.course} • ${u.year} year`;
+  }
+}
+updateAuthUI();
+
+// ROUTER
+function router(view){
+  document.querySelectorAll('[id^="view-"]').forEach(el=>el.classList.add('hidden'));
+  const el=document.getElementById('view-'+view);
+  if(el) el.classList.remove('hidden');
+  window.scrollTo({top:0, behavior:'smooth'});
+  if(view==='explore') renderProjects();
+  if(view==='dashboard') refreshDashboard();
+  if(view==='messages') renderMessagesList();
+  if(view==='profile') renderProfile();
+}
+function toggleMobile(){ document.getElementById('mobileMenu').classList.toggle('hidden'); }
+
+// AUTH MODAL
+function openAuth(mode){
+  document.getElementById('authModal').classList.remove('hidden');
+  showAuthTab(mode);
+}
+function closeAuth(){ document.getElementById('authModal').classList.add('hidden'); }
+function showAuthTab(mode){
+  const isLogin=mode==='login';
+  document.getElementById('loginForm').classList.toggle('hidden', !isLogin);
+  document.getElementById('signupForm').classList.toggle('hidden', isLogin);
+  document.getElementById('tabLogin').classList.toggle('bg-white', isLogin);
+  document.getElementById('tabLogin').classList.toggle('opacity-60', !isLogin);
+  document.getElementById('tabSignup').classList.toggle('bg-white', !isLogin);
+  document.getElementById('tabSignup').classList.toggle('opacity-60', isLogin);
+  document.getElementById('authTitle').textContent=isLogin?'Welcome back':'Create your free account';
+}
+function handleSignup(e){
+  e.preventDefault();
+  const name=document.getElementById('suName').value.trim();
+  const college=document.getElementById('suCollege').value.trim();
+  const course=document.getElementById('suCourse').value.trim();
+  const year=document.getElementById('suYear').value.trim();
+  const skills=document.getElementById('suSkills').value.split(',').map(s=>s.trim()).filter(Boolean);
+  const about=document.getElementById('suAbout').value.trim();
+  const email=document.getElementById('suEmail').value.trim().toLowerCase();
+  const pass=document.getElementById('suPass').value;
+  if(pass.length<6) return toast('Password must be 6+ chars');
+  if(db.users.find(u=>u.email===email)) return toast('Email already registered');
+  const id='u'+Date.now();
+  const user={id,name,email,pass,college,course,year,skills,about,avatar:`https://i.pravatar.cc/200?u=${id}`,created:Date.now()};
+  db.users.push(user); saveDB(db);
+  setSession(id); closeAuth(); toast('Account created • Welcome to ProjectMate!');
+}
+function handleLogin(e){
+  e.preventDefault();
+  const email=document.getElementById('loginEmail').value.trim().toLowerCase();
+  const pass=document.getElementById('loginPass').value;
+  const u=db.users.find(x=>x.email===email && x.pass===pass);
+  if(!u) return toast('Invalid email or password');
+  setSession(u.id); closeAuth(); toast('Signed in successfully');
+}
+function logout(){ setSession(null); toast('Logged out'); router('landing'); }
+function forgotPassword(){ toast('Password reset email sent (Firebase Auth) — check inbox'); }
+
+// TOAST
+function toast(msg){
+  const t=document.getElementById('toast'); t.textContent=msg; t.classList.remove('hidden');
+  setTimeout(()=>t.classList.add('hidden'), 2300);
+}
+
+// PROJECTS RENDERING
+let statusFilter='';
+function setStatusFilter(s){ statusFilter=s; document.querySelectorAll('.statusBtn').forEach(b=>{ b.className=b.dataset.status===s ? 'statusBtn bg-slate-900 text-white px-3 py-1.5 rounded-full text-xs font-semibold' : 'statusBtn bg-slate-100 dark:bg-white/10 px-3 py-1.5 rounded-full text-xs font-semibold'}); renderProjects(); }
+
+function matches(p, q){
+  if(!q) return true;
+  q=q.toLowerCase();
+  return p.title.toLowerCase().includes(q) || p.desc.toLowerCase().includes(q) || p.skills.join(',').toLowerCase().includes(q) || p.category.toLowerCase().includes(q);
+}
+function getFiltered(){
+  const q=document.getElementById('searchInput')?.value || '';
+  const cat=document.getElementById('filterCategory')?.value || '';
+  const skill=document.getElementById('filterSkill')?.value || '';
+  const sort=document.getElementById('sortBy')?.value || 'newest';
+  let list=[...db.projects];
+  list=list.filter(p=>matches(p,q));
+  if(cat) list=list.filter(p=>p.category===cat);
+  if(skill) list=list.filter(p=>p.skills.includes(skill));
+  if(statusFilter) list=list.filter(p=>p.status===statusFilter);
+  if(sort==='newest') list.sort((a,b)=>b.created-a.created);
+  if(sort==='deadline') list.sort((a,b)=> new Date(a.deadline)-new Date(b.deadline));
+  if(sort==='seats') list.sort((a,b)=> (b.size-b.filled)-(a.size-a.filled));
+  return list;
+}
+function projectCard(p){
+  const seatsLeft=p.size-p.filled;
+  const statusColor=p.status==='Open'?'bg-emerald-500':p.status==='Full'?'bg-slate-900':p.status==='In Progress'?'bg-amber-500':'bg-violet-600';
+  const u=currentUser();
+  const isSaved=u && p.saves.includes(u.id);
+  const hasApplied = u && db.applications.find(a=>a.projectId===p.id && a.applicantId===u.id);
+  return `
+  <div class="bg-white dark:bg-[#0F1230] rounded-[20px] border border-slate-200 dark:border-white/10 overflow-hidden card-hover flex flex-col">
+    <div class="p-5 flex-1">
+      <div class="flex items-center justify-between gap-2">
+        <span class="text-[11px] font-bold tracking-widest px-2.5 py-1 rounded-full bg-[#EEF2FF] text-[#4338CA] dark:bg-white/10">${p.category}</span>
+        <span class="flex items-center gap-1.5 text-xs font-semibold"><span class="w-2 h-2 rounded-full ${statusColor}"></span>${p.status}</span>
+      </div>
+      <h3 class="font-extrabold leading-tight mt-3 line-clamp-2">${p.title}</h3>
+      <p class="text-sm text-slate-500 mt-2 line-clamp-2">${p.desc}</p>
+      <div class="flex flex-wrap gap-1.5 mt-3">
+        ${p.skills.map(s=>`<span class="text-xs bg-slate-100 dark:bg-white/10 px-2.5 py-1 rounded-full">${s}</span>`).join('')}
+      </div>
+      <div class="mt-4 flex items-center justify-between text-xs">
+        <span class="flex items-center gap-2"><img src="${p.ownerAvatar}" class="w-6 h-6 rounded-full"> ${p.ownerName} • ${p.college}</span>
+        <span class="text-slate-500"><i class="ri-calendar-line"></i> ${p.deadline}</span>
+      </div>
+      <div class="mt-4 bg-slate-50 dark:bg-white/5 rounded-xl p-3 flex items-center justify-between">
+        <div class="text-xs"><div class="font-bold">${seatsLeft} seats left</div><div class="text-slate-500">${p.filled}/${p.size} filled • ${p.roles.join(', ')}</div></div>
+        <div class="w-20 h-2 bg-slate-200 dark:bg-white/10 rounded-full overflow-hidden"><div class="h-full bg-[#7C3AED]" style="width:${Math.round(p.filled/p.size*100)}%"></div></div>
+      </div>
+    </div>
+    <div class="p-4 pt-0 flex gap-2">
+      <button onclick="openProject('${p.id}')" class="flex-1 bg-slate-900 text-white py-2.5 rounded-full text-sm font-semibold">View details</button>
+      <button onclick="toggleSave('${p.id}')" class="w-10 h-10 rounded-full border border-slate-200 dark:border-white/10 grid place-items-center bg-white dark:bg-white/5"><i class="${isSaved?'ri-bookmark-fill text-[#7C3AED]':'ri-bookmark-line'}"></i></button>
+    </div>
+    ${hasApplied?`<div class="px-5 pb-3 text-xs font-semibold text-emerald-600">✓ Applied — ${hasApplied.status}</div>`:''}
+  </div>`
+}
+function renderProjects(){
+  const list=getFiltered();
+  document.getElementById('projectCount').textContent=`${list.length} projects`;
+  document.getElementById('projectsGrid').innerHTML=list.map(projectCard).join('') || `<div class="col-span-full bg-white dark:bg-[#0F1230] border border-dashed rounded-2xl p-8 text-center text-slate-500">No projects match filters</div>`;
+}
+function renderLanding(){
+  const featured=[...db.projects].sort((a,b)=>b.created-a.created).slice(0,3);
+  document.getElementById('landingProjects').innerHTML=featured.map(projectCard).join('');
+}
+renderLanding(); renderProjects();
+
+// PROJECT MODAL
+let activeProjectId=null;
+function openProject(id){
+  activeProjectId=id;
+  const p=db.projects.find(x=>x.id===id);
+  const u=currentUser();
+  const isOwner=u && p.ownerId===u.id;
+  const app=db.applications.find(a=>a.projectId===id && a.applicantId===u?.id);
+  const seatsLeft=p.size-p.filled;
+  const joinDisabled = !u ? false : (isOwner || p.status==='Full' || p.status==='Completed' || !!app);
+  document.getElementById('modalContent').innerHTML=`
+    <div class="h-2 bg-gradient-to-r from-[#1E1B4B] to-[#7C3AED]"></div>
+    <div class="p-6 md:p-8">
+      <div class="flex flex-wrap gap-2 items-center justify-between">
+        <span class="text-xs font-bold tracking-widest bg-[#EEF2FF] dark:bg-white/10 text-[#4338CA] px-3 py-1 rounded-full">${p.category}</span>
+        <span class="text-xs font-semibold flex items-center gap-2"><span class="w-2 h-2 rounded-full bg-emerald-500"></span>${p.status} • ${seatsLeft} seats left • Deadline ${p.deadline}</span>
+      </div>
+      <h2 class="display text-2xl font-extrabold mt-3">${p.title}</h2>
+      <p class="text-sm text-slate-600 dark:text-slate-300 mt-2">${p.desc}</p>
+      <div class="flex flex-wrap gap-2 mt-4">${p.skills.map(s=>`<span class="text-xs bg-slate-100 dark:bg-white/10 px-3 py-1 rounded-full">${s}</span>`).join('')}</div>
+      <div class="grid md:grid-cols-3 gap-4 mt-6">
+        <div class="md:col-span-2 bg-slate-50 dark:bg-white/5 rounded-2xl p-4">
+          <div class="text-xs font-bold tracking-widest text-slate-500">REQUIRED ROLES</div>
+          <div class="mt-2 flex flex-wrap gap-2">${p.roles.map(r=>`<span class="text-sm bg-white dark:bg-white/10 border border-slate-200 dark:border-white/10 px-3 py-1.5 rounded-full">${r}</span>`).join('')}</div>
+          <div class="mt-4 text-xs text-slate-500">College: ${p.college} • Team: ${p.filled}/${p.size} • Auto-close when full (Firestore update)</div>
+          <div class="mt-3 w-full h-2 bg-slate-200 dark:bg-white/10 rounded-full overflow-hidden"><div class="h-full bg-[#7C3AED]" style="width:${Math.round(p.filled/p.size*100)}%"></div></div>
+        </div>
+        <div class="bg-white dark:bg-[#0F1230] border border-slate-200 dark:border-white/10 rounded-2xl p-4">
+          <div class="text-xs font-bold tracking-widest text-slate-500">CREATOR</div>
+          <div class="flex items-center gap-3 mt-3"><img src="${p.ownerAvatar}" class="w-10 h-10 rounded-full"><div><div class="font-semibold text-sm">${p.ownerName}</div><div class="text-xs text-slate-500">${p.college}</div></div></div>
+          <button onclick="startChat('${p.ownerId}')" class="mt-4 w-full bg-white dark:bg-white/10 border border-slate-200 dark:border-white/10 py-2 rounded-full text-sm font-semibold"><i class="ri-message-line"></i> Message</button>
+        </div>
+      </div>
+
+      <div class="mt-6 flex flex-wrap gap-2">
+        ${!u?`<button onclick="openAuth('login')" class="flex-1 bg-[#1E1B4B] text-white py-3 rounded-full font-bold">Sign in to Join</button>`
+          : isOwner?`<span class="flex-1 bg-slate-100 dark:bg-white/10 py-3 rounded-full font-bold text-center">You own this project</span>`
+          : app?`<span class="flex-1 ${app.status==='Accepted'?'bg-emerald-500':app.status==='Rejected'?'bg-red-500':'bg-amber-500'} text-white py-3 rounded-full font-bold text-center">Application ${app.status}</span>`
+          : p.status!=='Open'?`<span class="flex-1 bg-slate-200 dark:bg-white/10 py-3 rounded-full font-bold text-center">${p.status}</span>`
+          : `<button onclick="requestToJoin('${p.id}')" class="flex-1 bg-[#7C3AED] text-white py-3 rounded-full font-bold shimmer">Request to Join — 1-Click (introvert-friendly)</button>`
+        }
+        <button onclick="toggleSave('${p.id}');openProject('${p.id}')" class="px-5 py-3 rounded-full border border-slate-200 dark:border-white/10 font-semibold bg-white dark:bg-white/5"><i class="ri-bookmark-line"></i> Save</button>
+        <button onclick="closeProjectModal()" class="px-5 py-3 rounded-full bg-slate-100 dark:bg-white/10 font-semibold">Close</button>
+      </div>
+      <div class="mt-4 text-xs text-slate-500">Firestore: writes to <span class="mono">applications</span> + <span class="mono">notifications</span>. Duplicate prevention via query check.</div>
+
+      ${isOwner?`<div class="mt-6 bg-white dark:bg-[#0F1230] border border-slate-200 dark:border-white/10 rounded-2xl p-4"><div class="font-bold">Received Requests (${db.applications.filter(a=>a.projectId===p.id).length})</div><div class="mt-3 space-y-2" id="ownerReqs"></div></div>`:''}
+    </div>
+  `;
+  document.getElementById('projectModal').classList.remove('hidden');
+  if(isOwner) renderOwnerRequests(p.id);
+}
+function closeProjectModal(){ document.getElementById('projectModal').classList.add('hidden'); }
+function toggleSave(pid){
+  const u=currentUser(); if(!u) return openAuth('login');
+  const p=db.projects.find(x=>x.id===pid);
+  const idx=p.saves.indexOf(u.id);
+  if(idx>-1) p.saves.splice(idx,1); else p.saves.push(u.id);
+  saveDB(db); renderProjects(); renderLanding(); refreshDashboard(); toast(idx>-1?'Removed from saved':'Saved ✓');
+}
+function requestToJoin(pid){
+  const u=currentUser(); if(!u) return openAuth('login');
+  const p=db.projects.find(x=>x.id===pid);
+  if(db.applications.find(a=>a.projectId===pid && a.applicantId===u.id)) return toast('Already applied');
+  if(p.filled>=p.size) return toast('Team is full');
+  const app={id:'a'+Date.now(), projectId:pid, applicantId:u.id, applicantName:u.name, applicantAvatar:u.avatar, applicantCollege:u.college, status:'Pending', created:Date.now(), message:`Hi! I'd love to join ${p.title}. Skills: ${u.skills.join(', ')}`};
+  db.applications.push(app);
+  // notification to owner
+  db.notifications.push({id:'n'+Date.now(), to:p.ownerId, text:`${u.name} requested to join "${p.title}"`, time:Date.now(), read:false});
+  // also message thread stub
+  saveDB(db); toast('Request sent! Owner will review.');
+  openProject(pid); refreshDashboard(); updateNotifDot();
+}
+function renderOwnerRequests(pid){
+  const cont=document.getElementById('ownerReqs');
+  const list=db.applications.filter(a=>a.projectId===pid);
+  if(!list.length) cont.innerHTML='<div class="text-sm text-slate-500">No requests yet</div>';
+  else cont.innerHTML=list.map(a=>`
+    <div class="flex items-center gap-3 p-3 bg-slate-50 dark:bg-white/5 rounded-xl">
+      <img src="${a.applicantAvatar}" class="w-9 h-9 rounded-full">
+      <div class="flex-1"><div class="font-semibold text-sm">${a.applicantName} • ${a.applicantCollege}</div><div class="text-xs text-slate-500">${a.message}</div></div>
+      <span class="text-xs font-bold px-2 py-1 rounded-full ${a.status==='Pending'?'bg-amber-100 text-amber-700':a.status==='Accepted'?'bg-emerald-100 text-emerald-700':'bg-red-100 text-red-700'}">${a.status}</span>
+      ${a.status==='Pending'?`<button onclick="handleReq('${a.id}','Accepted')" class="bg-emerald-600 text-white px-3 py-1 rounded-full text-xs font-bold">Accept</button><button onclick="handleReq('${a.id}','Rejected')" class="bg-white dark:bg-white/10 border px-3 py-1 rounded-full text-xs font-bold">Reject</button>`:''}
+    </div>
+  `).join('');
+}
+function handleReq(appId, decision){
+  const app=db.applications.find(a=>a.id===appId);
+  if(!app) return;
+  app.status=decision;
+  const p=db.projects.find(x=>x.id===app.projectId);
+  if(decision==='Accepted'){
+    p.filled=Math.min(p.size, p.filled+1);
+    if(p.filled>=p.size) p.status='Full';
+    else p.status='In Progress';
+    // add to team notifications
+    db.notifications.push({id:'n'+Date.now(), to:app.applicantId, text:`Your request for "${p.title}" was accepted!`, time:Date.now(), read:false});
+    // auto-create chat
+    const threadId=[app.applicantId, p.ownerId].sort().join('_');
+    // start group? we'll add a message
+    db.messages.push({id:'m'+Date.now(), threadId, from:p.ownerId, to:app.applicantId, text:`Welcome to team "${p.title}"! Let's start.`, time:Date.now()});
+  } else {
+    db.notifications.push({id:'n'+Date.now(), to:app.applicantId, text:`Your request for "${p.title}" was rejected.`, time:Date.now(), read:false});
+  }
+  saveDB(db); toast(`Request ${decision}`);
+  openProject(app.projectId); refreshDashboard(); updateNotifDot(); renderProjects();
+}
+
+// DASHBOARD
+let dashTab='myProjects';
+function setDashTab(t){ dashTab=t; document.querySelectorAll('.dashTab').forEach(b=>{ b.className=b.dataset.tab===t?'dashTab bg-slate-900 text-white px-4 py-2 rounded-full text-sm font-semibold whitespace-nowrap':'dashTab bg-white dark:bg-white/10 border border-slate-200 dark:border-white/10 px-4 py-2 rounded-full text-sm font-semibold whitespace-nowrap'}); refreshDashboard(); }
+function refreshDashboard(){
+  const u=currentUser();
+  if(!u){
+    document.getElementById('dashContent').innerHTML=`<div class="bg-white dark:bg-[#0F1230] border border-dashed rounded-2xl p-8 text-center"><div class="font-bold">Sign in to view dashboard</div><button onclick="openAuth('login')" class="mt-3 bg-slate-900 text-white px-5 py-2 rounded-full text-sm font-bold">Sign in</button></div>`;
+    document.getElementById('statMine').textContent='-'; document.getElementById('statApps').textContent='-'; document.getElementById('statReqs').textContent='-'; document.getElementById('statTeams').textContent='-';
+    return;
+  }
+  const mine=db.projects.filter(p=>p.ownerId===u.id);
+  const apps=db.applications.filter(a=>a.applicantId===u.id);
+  const reqs=db.applications.filter(a=> db.projects.find(p=>p.id===a.projectId)?.ownerId===u.id);
+  const teams=db.projects.filter(p=> p.ownerId===u.id || db.applications.some(a=>a.projectId===p.id && a.applicantId===u.id && a.status==='Accepted'));
+  const saved=db.projects.filter(p=>p.saves.includes(u.id));
+  document.getElementById('statMine').textContent=mine.length;
+  document.getElementById('statApps').textContent=apps.length;
+  document.getElementById('statReqs').textContent=reqs.filter(r=>r.status==='Pending').length;
+  document.getElementById('statTeams').textContent=teams.length;
+
+  let html='';
+  if(dashTab==='myProjects'){
+    html=mine.length?`<div class="grid md:grid-cols-2 gap-4">${mine.map(projectCard).join('')}</div>`:`<div class="bg-white dark:bg-[#0F1230] border rounded-2xl p-8 text-center text-slate-500">No projects yet. <button onclick="router('create')" class="text-[#7C3AED] font-bold">Create one</button></div>`;
+  } else if(dashTab==='applications'){
+    html=apps.length? apps.map(a=>{
+      const p=db.projects.find(x=>x.id===a.projectId);
+      return `<div class="bg-white dark:bg-[#0F1230] border border-slate-200 dark:border-white/10 rounded-2xl p-4 flex gap-4 items-center"><img src="${p.ownerAvatar}" class="w-10 h-10 rounded-full"><div class="flex-1"><div class="font-bold">${p.title}</div><div class="text-xs text-slate-500">${p.category} • Applied ${new Date(a.created).toLocaleDateString()}</div></div><span class="text-xs font-bold px-3 py-1 rounded-full ${a.status==='Accepted'?'bg-emerald-100 text-emerald-700':a.status==='Rejected'?'bg-red-100 text-red-700':'bg-amber-100 text-amber-700'}">${a.status}</span><button onclick="openProject('${p.id}')" class="text-sm font-semibold text-[#4F46E5]">View</button></div>`
+    }).join('') : `<div class="bg-white dark:bg-[#0F1230] border rounded-2xl p-8 text-center text-slate-500">No applications yet. Explore projects to apply with 1-click.</div>`;
+  } else if(dashTab==='requests'){
+    html=reqs.length? reqs.map(a=>{
+      const p=db.projects.find(x=>x.id===a.projectId);
+      return `<div class="bg-white dark:bg-[#0F1230] border border-slate-200 dark:border-white/10 rounded-2xl p-4 flex items-center gap-3"><img src="${a.applicantAvatar}" class="w-10 h-10 rounded-full"><div class="flex-1"><div class="font-semibold text-sm">${a.applicantName} → ${p.title}</div><div class="text-xs text-slate-500">${a.message}</div></div>${a.status==='Pending'?`<button onclick="handleReq('${a.id}','Accepted')" class="bg-emerald-600 text-white px-3 py-1.5 rounded-full text-xs font-bold">Accept</button><button onclick="handleReq('${a.id}','Rejected')" class="bg-white dark:bg-white/10 border px-3 py-1.5 rounded-full text-xs font-bold">Reject</button>`:`<span class="text-xs font-bold px-3 py-1 rounded-full bg-slate-100 dark:bg-white/10">${a.status}</span>`}</div>`
+    }).join('') : `<div class="bg-white dark:bg-[#0F1230] border rounded-2xl p-8 text-center text-slate-500">No received requests</div>`;
+  } else if(dashTab==='teams'){
+    html=teams.length?`<div class="grid md:grid-cols-2 gap-4">${teams.map(p=>`
+      <div class="bg-white dark:bg-[#0F1230] border border-slate-200 dark:border-white/10 rounded-2xl p-5">
+        <div class="flex items-center justify-between"><span class="text-xs font-bold tracking-widest bg-emerald-100 text-emerald-700 px-2 py-1 rounded-full">${p.status}</span><span class="text-xs text-slate-500">${p.filled}/${p.size} members</span></div>
+        <div class="font-bold mt-2">${p.title}</div><div class="text-xs text-slate-500">${p.college}</div>
+        <div class="mt-3 flex gap-2"><button onclick="router('messages')" class="flex-1 bg-slate-900 text-white py-2 rounded-full text-sm font-semibold">Open Group Chat</button><button onclick="openProject('${p.id}')" class="px-4 py-2 rounded-full bg-slate-100 dark:bg-white/10 text-sm font-semibold">Details</button></div>
+      </div>`).join('')}</div>`:`<div class="bg-white dark:bg-[#0F1230] border rounded-2xl p-8 text-center text-slate-500">No teams yet. Get accepted to see teams here.</div>`;
+  } else if(dashTab==='saved'){
+    html=saved.length?`<div class="grid md:grid-cols-2 gap-4">${saved.map(projectCard).join('')}</div>`:`<div class="bg-white dark:bg-[#0F1230] border rounded-2xl p-8 text-center text-slate-500">No saved projects</div>`;
+  }
+  document.getElementById('dashContent').innerHTML=html;
+}
+
+// CREATE PROJECT
+async function createProject(e) {
+    e.preventDefault();
+
+    const u = currentUser();
+
+    if (!u) return openAuth('login');
+
+    const p = {
+        id: 'p' + Date.now(),
+        title: document.getElementById('pTitle').value.trim(),
+        desc: document.getElementById('pDesc').value.trim(),
+        category: document.getElementById('pCategory').value,
+        college: document.getElementById('pCollege').value.trim(),
+        skills: document.getElementById('pSkills').value
+            .split(',').map(s => s.trim()).filter(Boolean),
+        roles: document.getElementById('pRoles').value
+            .split(',').map(s => s.trim()).filter(Boolean),
+        size: parseInt(document.getElementById('pSize').value) || 4,
+        filled: 1,
+        deadline: document.getElementById('pDeadline').value,
+        status: 'Open',
+        ownerId: u.id,
+        ownerName: u.name,
+        ownerAvatar: u.avatar,
+        created: Date.now(),
+        saves: []
+    };
+
+    if (!p.roles.length) {
+        p.roles = ['Frontend', 'Backend'];
+    }
+
+    try {
+        await window.saveProjectToFirebase(p);
+
+        db.projects.unshift(p);
+        saveDB(db);
+
+        toast('Project published!');
+        document.getElementById('createForm').reset();
+
+        router('explore');
+        renderProjects();
+
+    } catch (error) {
+        console.error("Firebase Error:", error);
+        alert("Project could not be saved: " + error.message);
+    }
+}
+// MESSAGES
+let activeThread=null;
+function renderMessagesList(){
+  const u=currentUser();
+  if(!u){ document.getElementById('chatList').innerHTML=`<div class="p-6 text-sm text-slate-500">Sign in to message</div>`; return; }
+  // build threads from messages + accepted teams
+  const threads=new Map();
+  // from messages
+  db.messages.forEach(m=>{
+    const other = m.from===u.id? m.to : m.from;
+    const otherUser=db.users.find(x=>x.id===other);
+    if(!otherUser) return;
+    if(!threads.has(m.threadId)) threads.set(m.threadId,{id:m.threadId, name:otherUser.name, avatar:otherUser.avatar, last:m.text, time:m.time});
+    else { const t=threads.get(m.threadId); if(m.time>t.time){t.last=m.text; t.time=m.time} }
+  });
+  // from accepted apps: ensure team threads exist
+  db.applications.filter(a=>a.status==='Accepted' && (a.applicantId===u.id || db.projects.find(p=>p.id===a.projectId)?.ownerId===u.id)).forEach(a=>{
+    const p=db.projects.find(x=>x.id===a.projectId);
+    const otherId = p.ownerId===u.id ? a.applicantId : p.ownerId;
+    const otherUser=db.users.find(x=>x.id===otherId);
+    const tid=[u.id, otherId].sort().join('_');
+    if(!threads.has(tid)) threads.set(tid,{id:tid,name:otherUser.name,avatar:otherUser.avatar,last:`Team: ${p.title}`,time:a.created});
+  });
+  if(threads.size===0){
+    document.getElementById('chatList').innerHTML=`<div class="p-6 text-sm text-slate-500">No conversations yet. Join a project to start chatting.</div>`;
+  } else {
+    document.getElementById('chatList').innerHTML=[...threads.values()].sort((a,b)=>b.time-a.time).map(t=>`
+      <button onclick="openThread('${t.id}')" class="w-full text-left p-4 hover:bg-slate-50 dark:hover:bg-white/5 flex gap-3 items-center">
+        <img src="${t.avatar}" class="w-9 h-9 rounded-full"><div class="flex-1 min-w-0"><div class="font-semibold text-sm truncate">${t.name}</div><div class="text-xs text-slate-500 truncate">${t.last}</div></div><span class="text-[11px] text-slate-400">${new Date(t.time).toLocaleTimeString()}</span>
+      </button>
+    `).join('');
+  }
+  document.getElementById('msgBadge').textContent=db.notifications.filter(n=>n.to===u.id && !n.read).length || '';
+  document.getElementById('msgBadge').classList.toggle('hidden', !db.notifications.filter(n=>n.to===u.id && !n.read).length);
+}
+function openThread(id){
+  activeThread=id;
+  const u=currentUser();
+  const parts=id.split('_');
+  const otherId=parts.find(x=>x!==u.id);
+  const other=db.users.find(x=>x.id===otherId);
+  if(other){ document.getElementById('chatName').textContent=other.name; document.getElementById('chatHeader').querySelector('div').className='w-8 h-8 rounded-full overflow-hidden'; document.getElementById('chatHeader').querySelector('img')?.remove();
+  }
+  renderThread();
+}
+function renderThread(){
+  if(!activeThread) return;
+  const u=currentUser();
+  const msgs=db.messages.filter(m=>m.threadId===activeThread).sort((a,b)=>a.time-b.time);
+  document.getElementById('chatMessages').innerHTML=msgs.map(m=>`
+    <div class="flex ${m.from===u.id?'justify-end':''}">
+      <div class="${m.from===u.id?'bg-[#1E1B4B] text-white':'bg-white dark:bg-white/10 border border-slate-200 dark:border-white/10'} px-4 py-2 rounded-2xl max-w-[68%] text-sm">${m.text}<div class="text-[10px] opacity-60 mt-1">${new Date(m.time).toLocaleTimeString()}</div></div>
+    </div>
+  `).join('') || `<div class="text-sm text-slate-500 text-center mt-10">No messages yet. Say hi! 👋</div>`;
+  document.getElementById('chatMessages').scrollTop=document.getElementById('chatMessages').scrollHeight;
+}
+function sendMessage(){
+  const u=currentUser(); if(!u) return openAuth('login');
+  if(!activeThread) return toast('Select a conversation');
+  const text=document.getElementById('chatInput').value.trim();
+  if(!text) return;
+  const parts=activeThread.split('_');
+  const to=parts.find(x=>x!==u.id);
+  db.messages.push({id:'m'+Date.now(), threadId:activeThread, from:u.id, to, text, time:Date.now()});
+  // keep firestore write count low: batch not needed
+  db.notifications.push({id:'n'+Date.now(), to, text:`New message from ${u.name}: ${text.slice(0,40)}`, time:Date.now(), read:false});
+  saveDB(db); document.getElementById('chatInput').value=''; renderThread(); renderMessagesList(); updateNotifDot();
+}
+function startChat(otherId){
+  const u=currentUser(); if(!u) return openAuth('login');
+  if(otherId===u.id) return toast("That's you");
+  const tid=[u.id, otherId].sort().join('_');
+  activeThread=tid;
+  router('messages'); renderMessagesList(); openThread(tid);
+}
+
+// PROFILE
+function renderProfile(){
+  const u=currentUser(); if(!u){ document.getElementById('profileName').textContent='Please sign in'; return; }
+  document.getElementById('profileName').textContent=u.name;
+  document.getElementById('profileMeta').textContent=`${u.college} • ${u.course} • ${u.year} year • ${u.email}`;
+  document.getElementById('profileAvatar').src=u.avatar;
+  document.getElementById('profileSkills').innerHTML=u.skills.map(s=>`<span class="text-xs bg-[#EEF2FF] dark:bg-white/10 text-[#4338CA] px-3 py-1 rounded-full">${s}</span>`).join('');
+  document.getElementById('profileAbout').textContent=u.about||'No bio yet.';
+  const created=db.projects.filter(p=>p.ownerId===u.id);
+  const joined=db.applications.filter(a=>a.applicantId===u.id && a.status==='Accepted').map(a=>db.projects.find(p=>p.id===a.projectId)).filter(Boolean);
+  const teams=db.projects.filter(p=> p.ownerId===u.id || joined.some(j=>j.id===p.id));
+  document.getElementById('pStatCreated').textContent=created.length;
+  document.getElementById('pStatJoined').textContent=joined.length;
+  document.getElementById('pStatTeams').textContent=teams.length;
+  document.getElementById('profileCreated').innerHTML=created.length?created.map(p=>`<div class="flex justify-between items-center bg-slate-50 dark:bg-white/5 p-3 rounded-xl"><div><div class="font-semibold text-sm">${p.title}</div><div class="text-xs text-slate-500">${p.category} • ${p.filled}/${p.size}</div></div><button onclick="openProject('${p.id}')" class="text-xs font-bold text-[#4F46E5]">View</button></div>`).join(''):`<div class="text-sm text-slate-500">No projects created</div>`;
+  document.getElementById('profileJoined').innerHTML=joined.length?joined.map(p=>`<div class="flex justify-between items-center bg-slate-50 dark:bg-white/5 p-3 rounded-xl"><div><div class="font-semibold text-sm">${p.title}</div><div class="text-xs text-slate-500">${p.college}</div></div><span class="text-xs bg-emerald-100 text-emerald-700 px-2 py-1 rounded-full">Joined</span></div>`).join(''):`<div class="text-sm text-slate-500">No joined projects yet</div>`;
+}
+function openEditProfile(){
+  const u=currentUser(); if(!u) return openAuth('login');
+  document.getElementById('editModal').classList.remove('hidden');
+  document.getElementById('eName').value=u.name;
+  document.getElementById('eCollege').value=u.college;
+  document.getElementById('eCourse').value=u.course;
+  document.getElementById('eYear').value=u.year;
+  document.getElementById('eSkills').value=u.skills.join(', ');
+  document.getElementById('eAbout').value=u.about;
+  document.getElementById('eAvatar').value=u.avatar;
+}
+function closeEditProfile(){ document.getElementById('editModal').classList.add('hidden'); }
+function saveProfile(e){
+  e.preventDefault();
+  const u=currentUser();
+  u.name=document.getElementById('eName').value.trim();
+  u.college=document.getElementById('eCollege').value.trim();
+  u.course=document.getElementById('eCourse').value.trim();
+  u.year=document.getElementById('eYear').value.trim();
+  u.skills=document.getElementById('eSkills').value.split(',').map(s=>s.trim()).filter(Boolean);
+  u.about=document.getElementById('eAbout').value.trim();
+  u.avatar=document.getElementById('eAvatar').value.trim()||u.avatar;
+  saveDB(db); closeEditProfile(); updateAuthUI(); renderProfile(); toast('Profile updated');
+}
+function reportUser(){ toast('Report submitted. Moderators will review (Firestore: reports collection).'); }
+
+// Notifications
+function toggleNotifications(){
+  const p=document.getElementById('notifPanel');
+  p.classList.toggle('hidden');
+  renderNotifs();
+}
+function renderNotifs(){
+  const u=currentUser(); if(!u) return;
+  const list=db.notifications.filter(n=>n.to===u.id).sort((a,b)=>b.time-a.time).slice(0,20);
+  document.getElementById('notifList').innerHTML=list.length? list.map(n=>`<div class="p-3 rounded-xl ${n.read?'bg-slate-50 dark:bg-white/5':'bg-[#EEF2FF] dark:bg-white/10'} border border-slate-200 dark:border-white/10"><div class="text-sm">${n.text}</div><div class="text-[11px] text-slate-500">${new Date(n.time).toLocaleString()}</div></div>`).join(''):`<div class="text-sm text-slate-500">No notifications</div>`;
+  // mark read
+  db.notifications.forEach(n=>{ if(n.to===u.id) n.read=true }); saveDB(db); updateNotifDot();
+}
+function clearNotifs(){ const u=currentUser(); db.notifications=db.notifications.filter(n=>n.to!==u.id); saveDB(db); renderNotifs(); }
+function updateNotifDot(){
+  const u=currentUser(); if(!u) return;
+  const hasUnread=db.notifications.some(n=>n.to===u.id && !n.read);
+  document.getElementById('notifDot').classList.toggle('hidden', !hasUnread);
+}
+updateNotifDot();
+
+// INITIAL
+refreshDashboard();
+</script>
+
+<!--Firebase Connections-->
+<script type="module" src="./firebase.js"></script>
+<script type="module" src="./auth.js"></script>
+<script type="module" src="./projects.js"></script>
+<script type="module" src="./chat.js"></script>
+<script type="module" src="./requests.js"></script>
+</body>
+</html>
